@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <link
+            rel="icon"
+            type="image/png"
+            sizes="64x64"
+            href="https://ph-files.imgix.net/474ff171-bb58-471a-a19c-a50f1f5676ec.png?auto=compress&codec=mozjpeg&cs=strip&auto=format&w=64&h=64&fit=crop&frame=1&dpr=2"
+        />
+        <title>Radio Radio</title>
+        <style>
+            :root {
+                --bg-color: #e6e4d9;
+                --device-body: #ecece7;
+                --text-main: #333333;
+                --text-sub: #5f5f5f;
+                --accent-red: #d13a1e;
+                --accent-green: #5a7d7c;
+
+                --shadow-relief:
+                    -12px -12px 24px rgba(255, 255, 255, 1),
+                    12px 12px 24px rgba(170, 170, 160, 0.4),
+                    inset 1px 1px 2px rgba(255, 255, 255, 0.8);
+
+                --shadow-inset-deep:
+                    inset 3px 3px 6px rgba(0, 0, 0, 0.15),
+                    inset -1px -1px 2px rgba(255, 255, 255, 0.1);
+
+                --font-stack:
+                    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+                    Roboto, sans-serif;
+                --mono-font: "JetBrains Mono", Consolas, monospace;
+            }
+
+            body {
+                font-family: var(--font-stack);
+                background-color: var(--bg-color);
+                color: var(--text-main);
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                min-height: 100vh;
+                margin: 0;
+                padding: 20px 10px;
+                box-sizing: border-box;
+                position: relative;
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+            }
+
+            .container {
+                position: relative;
+                z-index: 2;
+                background: var(--device-body);
+                border-radius: 28px;
+                padding: 36px 24px;
+
+                box-shadow: var(--shadow-relief);
+
+                width: 100%;
+                max-width: 520px;
+                text-align: center;
+                margin: auto;
+                border: 1px solid rgba(255, 255, 255, 0.4);
+                box-sizing: border-box;
+            }
+
+            .pixel-svg {
+                display: inline-block;
+                vertical-align: middle;
+                shape-rendering: crispEdges;
+                max-width: 100%;
+                height: auto;
+            }
+
+            h1 {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                margin-bottom: 8px;
+                flex-wrap: wrap;
+            }
+
+            .title-icon {
+                height: 40px;
+                width: auto;
+                object-fit: contain;
+                opacity: 0.85;
+                filter: sepia(0.2);
+            }
+
+            .subtitle-container {
+                margin-bottom: 35px;
+                min-height: 16px;
+                opacity: 1;
+                color: var(--text-sub);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            #podcast-form {
+                background: #e4e4e0;
+                padding: 6px;
+                border-radius: 26px;
+                box-shadow: var(--shadow-inset-deep);
+                margin-bottom: 25px;
+            }
+
+            .input-group {
+                display: flex;
+                gap: 0;
+                background: #f7f7f5;
+                border-radius: 22px;
+                overflow: hidden;
+                border: 1px solid #dcdcd9;
+                transition: border-color 0.3s;
+            }
+
+            .input-group:focus-within {
+                border-color: #bbb;
+            }
+
+            #url-input {
+                flex-grow: 1;
+                padding: 16px 20px;
+                background: transparent;
+                border: none;
+                color: #333;
+                font-size: 14px;
+                font-family: var(--mono-font);
+                outline: none;
+                width: 0;
+            }
+
+            #url-input::placeholder {
+                color: #a0a0a0;
+            }
+
+            #submit-btn {
+                padding: 0 24px;
+                background-color: transparent;
+                border: none;
+                border-left: 1px solid #e0e0e0;
+                cursor: pointer;
+                transition: 0.2s;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                min-width: 70px;
+            }
+
+            #submit-btn:hover {
+                background-color: #ededed;
+            }
+
+            #submit-btn svg rect {
+                fill: var(--text-main);
+                transition: fill 0.3s;
+            }
+
+            #submit-btn:hover svg rect {
+                fill: var(--accent-red);
+            }
+
+            #status {
+                margin-top: 10px;
+                min-height: 20px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+            }
+
+            #status svg rect {
+                fill: var(--accent-green);
+            }
+
+            .loading-spinner {
+                width: 16px;
+                height: 16px;
+                border: 2px solid rgba(0, 0, 0, 0.05);
+                border-top: 2px solid var(--accent-red);
+                border-radius: 50%;
+                animation: spin 1s linear infinite;
+                display: none;
+            }
+
+            .loading-spinner.active {
+                display: inline-block;
+            }
+
+            @keyframes spin {
+                0% {
+                    transform: rotate(0deg);
+                }
+                100% {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .hidden {
+                display: none !important;
+            }
+
+            #result-container {
+                margin-top: 25px;
+                padding-top: 0;
+            }
+
+            .section-title {
+                margin-top: 0;
+                margin-bottom: 10px;
+                text-align: left;
+                height: 16px;
+                display: flex;
+                align-items: center;
+                opacity: 0.6;
+            }
+
+            .section-title svg rect {
+                fill: var(--text-main);
+            }
+
+            .player-deck {
+                background: #2b2b2b;
+                border-radius: 18px;
+                padding: 8px 16px;
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                box-shadow:
+                    inset 2px 2px 6px rgba(0, 0, 0, 0.4),
+                    inset -1px -1px 2px rgba(255, 255, 255, 0.1);
+                border: 2px solid #dcdcdc;
+                margin-top: 5px;
+                margin-bottom: 20px;
+                height: 64px;
+            }
+
+            .deck-btn-area {
+                flex-shrink: 0;
+            }
+
+            .play-btn {
+                width: 44px;
+                height: 44px;
+                background: var(--accent-red);
+                border: none;
+                border-radius: 50%;
+                cursor: pointer;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+                padding: 0;
+            }
+
+            .play-btn:active {
+                transform: scale(0.92);
+                box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+            }
+
+            .play-btn:disabled {
+                background: #444;
+                box-shadow: none;
+                cursor: not-allowed;
+            }
+
+            .play-btn svg rect {
+                fill: #fff;
+            }
+
+            #waveform {
+                flex-grow: 1;
+                height: 40px;
+                width: 100%;
+                border-radius: 0;
+                border: none;
+                box-shadow: none;
+                background: transparent;
+                overflow: hidden;
+                opacity: 0.9;
+            }
+
+            #time-display {
+                flex-shrink: 0;
+                height: auto;
+                background: transparent;
+                padding: 0;
+                box-shadow: none;
+                color: #a0a0a0;
+                font-family: var(--mono-font);
+                font-size: 13px;
+                min-width: 85px;
+                text-align: right;
+            }
+
+            #time-display svg rect {
+                fill: #bbb;
+            }
+
+            #summary-text {
+                font-size: 13px;
+                line-height: 1.7;
+                color: #444;
+                background: #fdfdfd;
+                padding: 24px;
+                border-radius: 16px;
+                border: 1px solid rgba(0, 0, 0, 0.05);
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+                text-align: left;
+                white-space: pre-wrap;
+                font-family: var(--mono-font);
+                position: relative;
+            }
+
+            #summary-text::before {
+                content: "";
+                position: absolute;
+                left: 0;
+                top: 20px;
+                bottom: 20px;
+                width: 4px;
+                background: var(--accent-red);
+                border-radius: 0 4px 4px 0;
+            }
+
+            .footer-credit {
+                margin-top: 30px;
+                height: auto;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                gap: 6px;
+                opacity: 0.5;
+                z-index: 1;
+                flex-wrap: wrap;
+            }
+
+            .footer-link {
+                display: inline-flex;
+                align-items: center;
+                text-decoration: none;
+            }
+
+            .footer-link svg rect {
+                fill: #555;
+            }
+            .footer-link:hover svg rect {
+                fill: var(--accent-red);
+            }
+
+            @media (max-width: 600px) {
+                .container {
+                    padding: 30px 20px;
+                }
+                .player-deck {
+                    padding: 8px 12px;
+                    gap: 10px;
+                }
+                .play-btn {
+                    width: 38px;
+                    height: 38px;
+                }
+                #time-display {
+                    min-width: auto;
+                    font-size: 11px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>
+                <span id="title-svg-container"></span>
+            </h1>
+
+            <div id="subtitle-container" class="subtitle-container"></div>
+
+            <form id="podcast-form">
+                <div class="input-group">
+                    <input
+                        type="url"
+                        id="url-input"
+                        placeholder="Paste URL here..."
+                        required
+                    />
+                    <button type="submit" id="submit-btn"></button>
+                </div>
+            </form>
+
+            <div id="status">
+                <span id="status-svg-container"></span>
+                <div id="loading-spinner" class="loading-spinner"></div>
+            </div>
+
+            <div id="result-container" class="hidden">
+                <div class="section-title" id="playing-title"></div>
+
+                <div class="player-deck">
+                    <div class="deck-btn-area">
+                        <button
+                            id="play-btn"
+                            class="play-btn"
+                            disabled
+                        ></button>
+                    </div>
+                    <div id="waveform"></div>
+                    <div id="time-display"></div>
+                </div>
+
+                <div class="section-title" id="summary-title"></div>
+                <p id="summary-text"></p>
+            </div>
+        </div>
+
+        <div class="footer-credit" id="footer-container"></div>
+
+        <script>
+            const DotMatrix = {
+                chars: {
+                    A: [
+                        0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0,
+                        1, 1, 0, 0, 0, 1,
+                    ],
+                    B: [
+                        1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0,
+                        1, 1, 1, 1, 1, 0,
+                    ],
+                    C: [
+                        0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0,
+                        0, 0, 1, 1, 1, 0,
+                    ],
+                    D: [
+                        1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0,
+                        1, 1, 1, 1, 1, 0,
+                    ],
+                    E: [
+                        1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0,
+                        0, 1, 1, 1, 1, 1,
+                    ],
+                    F: [
+                        1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0,
+                        0, 1, 0, 0, 0, 0,
+                    ],
+                    G: [
+                        0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0,
+                        1, 0, 1, 1, 1, 0,
+                    ],
+                    H: [
+                        1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0,
+                        1, 1, 0, 0, 0, 1,
+                    ],
+                    I: [1, 1, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 1, 1],
+                    J: [
+                        0, 0, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1,
+                        0, 0, 1, 1, 0, 0,
+                    ],
+                    K: [
+                        1, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 1, 1, 0, 0, 1, 0, 0, 1,
+                        0, 1, 0, 0, 0, 1,
+                    ],
+                    L: [
+                        1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0,
+                        0, 1, 1, 1, 1, 1,
+                    ],
+                    M: [
+                        1, 0, 0, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 0,
+                        1, 1, 0, 0, 0, 1,
+                    ],
+                    N: [
+                        1, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1,
+                        1, 1, 0, 0, 0, 1,
+                    ],
+                    O: [
+                        0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0,
+                        1, 0, 1, 1, 1, 0,
+                    ],
+                    P: [
+                        1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0,
+                        0, 1, 0, 0, 0, 0,
+                    ],
+                    Q: [
+                        0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 1,
+                        0, 0, 1, 1, 0, 1,
+                    ],
+                    R: [
+                        1, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 1, 0, 0, 1,
+                        0, 1, 0, 0, 0, 1,
+                    ],
+                    S: [
+                        0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0,
+                        1, 1, 1, 1, 1, 0,
+                    ],
+                    T: [
+                        1, 1, 1, 1, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0,
+                        0, 0, 0, 1, 0, 0,
+                    ],
+                    U: [
+                        1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0,
+                        1, 0, 1, 1, 1, 0,
+                    ],
+                    V: [
+                        1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 0, 1, 0, 1,
+                        0, 0, 0, 1, 0, 0,
+                    ],
+                    W: [
+                        1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 0, 1,
+                        1, 1, 0, 0, 0, 1,
+                    ],
+                    X: [
+                        1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1,
+                        0, 1, 0, 0, 0, 1,
+                    ],
+                    Y: [
+                        1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0,
+                        0, 0, 0, 1, 0, 0,
+                    ],
+                    Z: [
+                        1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
+                        0, 1, 1, 1, 1, 1,
+                    ],
+                    0: [
+                        0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 0, 0, 0,
+                        1, 0, 1, 1, 1, 0,
+                    ],
+                    1: [
+                        0, 0, 1, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0,
+                        0, 0, 0, 1, 1, 1,
+                    ],
+                    2: [
+                        0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
+                        0, 1, 1, 1, 1, 1,
+                    ],
+                    3: [
+                        1, 1, 1, 1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0,
+                        1, 1, 1, 1, 1, 0,
+                    ],
+                    4: [
+                        0, 0, 1, 1, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1,
+                        1, 0, 0, 0, 1, 0,
+                    ],
+                    5: [
+                        1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0,
+                        1, 1, 1, 1, 1, 0,
+                    ],
+                    6: [
+                        0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 0, 0,
+                        1, 0, 1, 1, 1, 0,
+                    ],
+                    7: [
+                        1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0,
+                        0, 0, 0, 1, 0, 0,
+                    ],
+                    8: [
+                        0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0,
+                        1, 0, 1, 1, 1, 0,
+                    ],
+                    9: [
+                        0, 1, 1, 1, 0, 1, 0, 0, 0, 1, 0, 1, 1, 1, 1, 0, 0, 0, 0,
+                        1, 0, 1, 1, 1, 0,
+                    ],
+                    " ": [
+                        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                        0, 0, 0, 0, 0, 0,
+                    ],
+                    ".": [
+                        0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+                        0, 0, 1, 0, 0, 0,
+                    ],
+                    ":": [
+                        0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+                        0, 0, 0, 0, 0, 0,
+                    ],
+                    "/": [
+                        0, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0,
+                        0, 1, 0, 0, 0, 0,
+                    ],
+                    "|": [
+                        0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0,
+                        0, 0, 0, 1, 0, 0,
+                    ],
+                    "!": [
+                        0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0,
+                        0, 0, 1, 0, 0,
+                    ],
+                    "&": [
+                        0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 1,
+                        0, 0, 1, 1, 0, 1,
+                    ],
+                },
+
+                generate: function (text, options = {}) {
+                    const dotSize = options.size || 4;
+                    const gap = options.gap !== undefined ? options.gap : 1;
+                    const fill = options.color || "#2b2b2b";
+
+                    text = text.toUpperCase();
+                    let currentX = 0;
+                    let dotsHtml = "";
+
+                    for (let char of text) {
+                        const grid = this.chars[char];
+                        if (!grid) continue;
+
+                        let cols = 5;
+                        if ("I:!.,".includes(char)) cols = 3;
+
+                        for (let i = 0; i < grid.length; i++) {
+                            if (grid[i]) {
+                                const c = i % cols;
+                                const r = Math.floor(i / cols);
+                                dotsHtml += `<rect x="${currentX + c * (dotSize + gap)}" y="${r * (dotSize + gap)}" width="${dotSize}" height="${dotSize}" rx="${dotSize / 2}" />`;
+                            }
+                        }
+                        currentX += cols * (dotSize + gap) + dotSize;
+                    }
+
+                    const totalHeight = 5 * (dotSize + gap);
+                    return `<svg class="pixel-svg" viewBox="0 0 ${currentX} ${totalHeight}" width="${currentX}" height="${totalHeight}" xmlns="http://www.w3.org/2000/svg">
+                        <g fill="${fill}">${dotsHtml}</g>
+                    </svg>`;
+                },
+
+                renderIcon: function (type, options = {}) {
+                    const dotSize = options.size || 4;
+                    const gap = options.gap !== undefined ? options.gap : 1;
+                    const color = options.color || "#ffffff";
+
+                    let grid = [];
+                    let cols = 0,
+                        rows = 0;
+
+                    if (type === "play") {
+                        cols = 5;
+                        rows = 9;
+                        grid = [
+                            1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1,
+                            1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 0,
+                            0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0,
+                        ];
+                    } else if (type === "pause") {
+                        cols = 8;
+                        rows = 9;
+                        grid = [
+                            1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1,
+                            1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1,
+                            1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1,
+                            0, 0, 1, 1, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0,
+                            0, 1, 1, 1,
+                        ];
+                    }
+
+                    let dotsHtml = "";
+                    for (let i = 0; i < grid.length; i++) {
+                        if (grid[i]) {
+                            const c = i % cols;
+                            const r = Math.floor(i / cols);
+                            dotsHtml += `<rect x="${c * (dotSize + gap)}" y="${r * (dotSize + gap)}" width="${dotSize}" height="${dotSize}" rx="${dotSize / 2}" />`;
+                        }
+                    }
+                    const w = cols * (dotSize + gap);
+                    const h = rows * (dotSize + gap);
+
+                    return `<svg class="pixel-svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">
+                            <g fill="${color}">${dotsHtml}</g>
+                        </svg>`;
+                },
+            };
+
+            document.getElementById("title-svg-container").innerHTML =
+                DotMatrix.generate("Radio Radio", {
+                    size: 3,
+                    gap: 1,
+                    color: "#2b2b2b",
+                });
+
+            document.getElementById("subtitle-container").innerHTML =
+                DotMatrix.generate("ENTER ANY URL TO GET A PODCAST", {
+                    size: 1,
+                    gap: 1,
+                    color: "#5f5f5f",
+                });
+
+            document.getElementById("submit-btn").innerHTML =
+                DotMatrix.generate("GO", {
+                    size: 2,
+                    gap: 1,
+                    color: "currentColor",
+                });
+
+            const footerHtml =
+                DotMatrix.generate("FROM", {
+                    size: 0.9,
+                    gap: 0.91,
+                    color: "#0d1117",
+                }) +
+                `<a href="https://abc.abc.com/" target="_blank" class="footer-link" style="margin: 0 4px">` +
+                DotMatrix.generate("ABC", {
+                    size: 0.9,
+                    gap: 0.9,
+                    color: "#0d1117",
+                }) +
+                `</a>` +
+                DotMatrix.generate("| BY N8N, QWEN & AZURE", {
+                    size: 0.9,
+                    gap: 0.9,
+                    color: "#0d1117",
+                });
+            document.getElementById("footer-container").innerHTML = footerHtml;
+
+            document.getElementById("summary-title").innerHTML =
+                DotMatrix.generate("SUMMARY", {
+                    size: 1,
+                    gap: 1,
+                    color: "#555",
+                });
+            document.getElementById("playing-title").innerHTML =
+                DotMatrix.generate("NOW PLAYING", {
+                    size: 1,
+                    gap: 1,
+                    color: "#555",
+                });
+
+            document.getElementById("play-btn").innerHTML =
+                DotMatrix.renderIcon("play", {
+                    size: 1,
+                    gap: 1,
+                    color: "#ffffff",
+                });
+        </script>
+
+        <script src="https://unpkg.com/wavesurfer.js@7"></script>
+        <script>
+            const WORKER_BASE = "https://abc.abc.workers.dev";
+            const WEBHOOK_TRIGGER = `${WORKER_BASE}/trigger`;
+            const WEBHOOK_STATUS = `${WORKER_BASE}/status`;
+
+            const statusContainer = document.getElementById(
+                "status-svg-container",
+            );
+            const playBtn = document.getElementById("play-btn");
+            const timeContainer = document.getElementById("time-display");
+
+            function updateStatus(text) {
+                statusContainer.innerHTML = DotMatrix.generate(text, {
+                    size: 1,
+                    gap: 1,
+                    color: "#5a7d7c",
+                });
+            }
+
+            function updateTime(current, total) {
+                const text = `${formatTime(current)}/${formatTime(total)}`;
+                timeContainer.innerHTML = DotMatrix.generate(text, {
+                    size: 1,
+                    gap: 1,
+                    color: "#a0a0a0",
+                });
+            }
+
+            const wavesurfer = WaveSurfer.create({
+                container: document.getElementById("waveform"),
+                waveColor: "rgba(255, 255, 255, 0.2)",
+                progressColor: "#d13a1e",
+                height: 40,
+                normalize: true,
+                cursorColor: "#d13a1e",
+                cursorWidth: 2,
+                barWidth: 2,
+                barGap: 2,
+                barRadius: 2,
+            });
+
+            const formatTime = (s) =>
+                `${Math.floor(s / 60)
+                    .toString()
+                    .padStart(2, "0")}:${Math.floor(s % 60)
+                    .toString()
+                    .padStart(2, "0")}`;
+
+            wavesurfer.on("ready", (d) => {
+                updateTime(0, d);
+                playBtn.disabled = false;
+            });
+            wavesurfer.on("timeupdate", (t) => {
+                updateTime(t, wavesurfer.getDuration());
+            });
+            wavesurfer.on("play", () => {
+                playBtn.innerHTML = DotMatrix.renderIcon("pause", {
+                    size: 1,
+                    gap: 1,
+                    color: "#ffffff",
+                });
+            });
+            wavesurfer.on("pause", () => {
+                playBtn.innerHTML = DotMatrix.renderIcon("play", {
+                    size: 1,
+                    gap: 1,
+                    color: "#ffffff",
+                });
+            });
+            playBtn.addEventListener("click", () => wavesurfer.playPause());
+
+            let isTaskFinished = false;
+            let taskStartTime = 0;
+            const submitBtn = document.getElementById("submit-btn");
+            const urlInput = document.getElementById("url-input");
+            const loadingSpinner = document.getElementById("loading-spinner");
+            const resultContainer = document.getElementById("result-container");
+            const summaryText = document.getElementById("summary-text");
+
+            function getNextPollInterval() {
+                const elapsedSeconds = (Date.now() - taskStartTime) / 1000;
+                if (elapsedSeconds < 150) {
+                    updateStatus("RESEARCHING...");
+                    return 20000;
+                } else if (elapsedSeconds < 300) {
+                    updateStatus("SYNTHESIZING...");
+                    return 5000;
+                } else {
+                    updateStatus("FINALIZING...");
+                    return 8000;
+                }
+            }
+
+            async function pollForResult(taskId) {
+                if (isTaskFinished) return;
+                const elapsedSeconds = (Date.now() - taskStartTime) / 1000;
+                if (elapsedSeconds > 600) {
+                    isTaskFinished = true;
+                    updateStatus("TIMEOUT");
+                    summaryText.textContent =
+                        "Task timed out. Please try again.";
+                    resultContainer.classList.remove("hidden");
+                    submitBtn.disabled = false;
+                    loadingSpinner.classList.remove("active");
+                    return;
+                }
+                try {
+                    const response = await fetch(`${WEBHOOK_STATUS}/${taskId}`);
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.status === "completed") {
+                            isTaskFinished = true;
+                            summaryText.textContent = result.data.summary || "";
+                            updateStatus("READY");
+                            loadingSpinner.classList.remove("active");
+                            wavesurfer.load(result.data.audioUrl);
+                            resultContainer.classList.remove("hidden");
+                            submitBtn.disabled = false;
+                            return;
+                        }
+                    }
+                } catch (e) {}
+                setTimeout(() => pollForResult(taskId), getNextPollInterval());
+            }
+
+            document
+                .getElementById("podcast-form")
+                .addEventListener("submit", async (e) => {
+                    e.preventDefault();
+                    const url = urlInput.value;
+                    isTaskFinished = false;
+                    taskStartTime = Date.now();
+                    submitBtn.disabled = true;
+                    updateStatus("SUMMONING...");
+                    loadingSpinner.classList.add("active");
+                    resultContainer.classList.add("hidden");
+
+                    try {
+                        const response = await fetch(WEBHOOK_TRIGGER, {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ sourceUrl: url }),
+                        });
+                        const data = await response.json();
+                        if (data.taskId) pollForResult(data.taskId);
+                    } catch (err) {
+                        updateStatus("ERROR");
+                        loadingSpinner.classList.remove("active");
+                        submitBtn.disabled = false;
+                    }
+                });
+        </script>
+    </body>
+</html>
